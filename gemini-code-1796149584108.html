@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>North Pole Nurse Maze: Operation Save Santa (Single-Player Story)</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap');
+
+    :root {
+      --bg-deep: #091324;
+      --bg-card: #fffdf9;
+      --ink-dark: #182232;
+      --ink-muted: #526075;
+      --pep-red: #e03131;
+      --pep-red-dark: #a61e1e;
+      --mint: #2b8a3e;
+      --mint-bright: #40c057;
+      --gold: #f59f00;
+      --gold-dark: #c97f00;
+      --ice: #1c7ed6;
+      --ice-light: #e7f5ff;
+      --berry: #7950f2;
+      --border-light: #d7e2ee;
+      --shadow-lg: 0 14px 32px rgba(5, 12, 26, 0.42);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Nunito', -apple-system, BlinkMacSystemFont, sans-serif;
+      background:
+        radial-gradient(circle at 14% 12%, rgba(28, 126, 214, 0.28), transparent 35%),
+        radial-gradient(circle at 86% 10%, rgba(224, 49, 49, 0.24), transparent 38%),
+        linear-gradient(160deg, #08111e 0%, #11233e 52%, #0b182c 100%);
+      color: var(--ink-dark);
+      min-height: 100vh;
+      padding: 16px 16px 36px;
+    }
+
+    .shell {
+      max-width: 1220px;
+      margin: 0 auto;
+    }
+
+    /* Header Bar */
+    .topbar {
+      background: linear-gradient(135deg, #fffdf9 0%, #fff6e8 100%);
+      border: 3px solid var(--gold);
+      border-radius: 20px;
+      padding: 14px 20px;
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .title-area h1 {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.6rem;
+      color: var(--pep-red-dark);
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      flex-wrap: wrap;
+    }
+
+    .pill-tag {
+      background: var(--mint);
+      color: #fff;
+      font-family: 'Nunito', sans-serif;
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .title-area p {
+      font-size: 0.89rem;
+      color: var(--ink-muted);
+      font-weight: 700;
+      margin-top: 2px;
+    }
+
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .stat-pill {
+      background: #fff;
+      border: 2.5px solid var(--border-light);
+      border-radius: 13px;
+      padding: 6px 12px;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-weight: 800;
+      font-size: 0.86rem;
+    }
+
+    .stat-pill strong {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.05rem;
+      color: var(--ice);
+    }
+
+    .btn {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 0.86rem;
+      font-weight: 600;
+      border: none;
+      border-radius: 12px;
+      padding: 8px 13px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: transform 0.12s ease, filter 0.12s ease;
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.04);
+    }
+
+    .btn-purple {
+      background: var(--berry);
+      color: #fff;
+      box-shadow: 0 3px 0 #5f3dc4;
+    }
+
+    .btn-ice {
+      background: var(--ice);
+      color: #fff;
+      box-shadow: 0 3px 0 #1864ab;
+    }
+
+    .btn-gold {
+      background: var(--gold);
+      color: #fff;
+      box-shadow: 0 3px 0 var(--gold-dark);
+    }
+
+    .btn-light {
+      background: #eef3f8;
+      color: var(--ink-dark);
+      border: 2px solid #cbd5e1;
+    }
+
+    /* Patient Chart Strip */
+    .chart-strip {
+      background: rgba(255, 253, 249, 0.97);
+      border: 2px solid #cbd5e1;
+      border-radius: 16px;
+      padding: 10px 14px;
+      margin-bottom: 14px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 8px;
+      box-shadow: var(--shadow-lg);
+    }
+
+    .chart-cell {
+      background: #f8fafc;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 6px 10px;
+    }
+
+    .chart-lbl {
+      font-size: 0.69rem;
+      text-transform: uppercase;
+      font-weight: 800;
+      color: var(--ink-muted);
+      letter-spacing: 0.4px;
+    }
+
+    .chart-val {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 0.96rem;
+      font-weight: 700;
+      margin-top: 1px;
+    }
+
+    .chart-val.red { color: var(--pep-red-dark); }
+    .chart-val.green { color: var(--mint); }
+
+    /* Main Workspace Layout */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1.35fr 0.65fr;
+      gap: 16px;
+      align-items: start;
+    }
+
+    @media (max-width: 980px) {
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel {
+      background: var(--bg-card);
+      border: 2.5px solid var(--border-light);
+      border-radius: 20px;
+      padding: 16px 18px;
+      box-shadow: var(--shadow-lg);
+    }
+
+    /* Stability & Backpack Header */
+    .vitals-meter-wrap {
+      margin-bottom: 12px;
+      background: #f8fafc;
+      border: 2px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 9px 12px;
+    }
+
+    .meter-labels {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.84rem;
+      font-weight: 800;
+      margin-bottom: 5px;
+    }
+
+    .meter-bar-bg {
+      height: 14px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .meter-bar-fill {
+      height: 100%;
+      width: 75%;
+      background: linear-gradient(90deg, #2b8a3e, #40c057);
+      border-radius: 999px;
+      transition: width 0.35s ease, background 0.35s ease;
+    }
+
+    .inventory-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 7px;
+      margin-bottom: 12px;
+    }
+
+    @media (max-width: 720px) {
+      .inventory-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .inv-slot {
+      background: #f1f5f9;
+      border: 2px dashed #cbd5e1;
+      border-radius: 12px;
+      padding: 6px 4px;
+      text-align: center;
+      transition: all 0.2s ease;
+      opacity: 0.72;
+    }
+
+    .inv-slot.collected {
+      background: #ebfbee;
+      border: 2px solid var(--mint-bright);
+      opacity: 1;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 10px rgba(43, 138, 62, 0.16);
+    }
+
+    .inv-icon {
+      font-size: 1.3rem;
+      line-height: 1.1;
+    }
+
+    .inv-name {
+      font-size: 0.69rem;
+      font-weight: 800;
+      margin-top: 3px;
+      line-height: 1.15;
+    }
+
+    /* Maze Grid */
+    .maze-wrap {
+      background: #0f1f38;
+      border: 4px solid #339af0;
+      border-radius: 18px;
+      padding: 10px;
+      margin-bottom: 12px;
+      position: relative;
+      transition: border-color 0.3s ease;
+    }
+
+    .maze-wrap.crisis-mode {
+      border-color: var(--pep-red);
+      box-shadow: 0 0 22px rgba(224, 49, 49, 0.45);
+    }
+
+    .maze-grid {
+      display: grid;
+      grid-template-columns: repeat(11, 1fr);
+      gap: 4px;
+      aspect-ratio: 11 / 9;
+      width: 100%;
+    }
+
+    .cell {
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      font-size: 1.32rem;
+      user-select: none;
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+
+    @media (max-width: 600px) {
+      .cell {
+        font-size: 1rem;
+        border-radius: 5px;
+      }
+    }
+
+    .cell.wall {
+      background: linear-gradient(145deg, #1e3a5f 0%, #152a46 100%);
+      border: 1px solid #2b4c78;
+    }
+
+    .cell.wall::after {
+      content: "❄️";
+      font-size: 0.68rem;
+      opacity:
