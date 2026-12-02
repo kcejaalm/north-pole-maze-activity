@@ -1,0 +1,2003 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>North Pole Nurse Maze: Operation Save Santa (Single-Player Story)</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap');
+
+    :root {
+      --bg-deep: #091324;
+      --bg-card: #fffdf9;
+      --ink-dark: #182232;
+      --ink-muted: #526075;
+      --pep-red: #e03131;
+      --pep-red-dark: #a61e1e;
+      --mint: #2b8a3e;
+      --mint-bright: #40c057;
+      --gold: #f59f00;
+      --gold-dark: #c97f00;
+      --ice: #1c7ed6;
+      --ice-light: #e7f5ff;
+      --berry: #7950f2;
+      --border-light: #d7e2ee;
+      --shadow-lg: 0 14px 32px rgba(5, 12, 26, 0.42);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Nunito', -apple-system, BlinkMacSystemFont, sans-serif;
+      background:
+        radial-gradient(circle at 14% 12%, rgba(28, 126, 214, 0.28), transparent 35%),
+        radial-gradient(circle at 86% 10%, rgba(224, 49, 49, 0.24), transparent 38%),
+        linear-gradient(160deg, #08111e 0%, #11233e 52%, #0b182c 100%);
+      color: var(--ink-dark);
+      min-height: 100vh;
+      padding: 16px 16px 36px;
+    }
+
+    .shell {
+      max-width: 1220px;
+      margin: 0 auto;
+    }
+
+    /* Header Bar */
+    .topbar {
+      background: linear-gradient(135deg, #fffdf9 0%, #fff6e8 100%);
+      border: 3px solid var(--gold);
+      border-radius: 20px;
+      padding: 14px 20px;
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .title-area h1 {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.6rem;
+      color: var(--pep-red-dark);
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      flex-wrap: wrap;
+    }
+
+    .pill-tag {
+      background: var(--mint);
+      color: #fff;
+      font-family: 'Nunito', sans-serif;
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .title-area p {
+      font-size: 0.89rem;
+      color: var(--ink-muted);
+      font-weight: 700;
+      margin-top: 2px;
+    }
+
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .stat-pill {
+      background: #fff;
+      border: 2.5px solid var(--border-light);
+      border-radius: 13px;
+      padding: 6px 12px;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-weight: 800;
+      font-size: 0.86rem;
+    }
+
+    .stat-pill strong {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.05rem;
+      color: var(--ice);
+    }
+
+    .btn {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 0.86rem;
+      font-weight: 600;
+      border: none;
+      border-radius: 12px;
+      padding: 8px 13px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: transform 0.12s ease, filter 0.12s ease;
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.04);
+    }
+
+    .btn-purple {
+      background: var(--berry);
+      color: #fff;
+      box-shadow: 0 3px 0 #5f3dc4;
+    }
+
+    .btn-ice {
+      background: var(--ice);
+      color: #fff;
+      box-shadow: 0 3px 0 #1864ab;
+    }
+
+    .btn-gold {
+      background: var(--gold);
+      color: #fff;
+      box-shadow: 0 3px 0 var(--gold-dark);
+    }
+
+    .btn-light {
+      background: #eef3f8;
+      color: var(--ink-dark);
+      border: 2px solid #cbd5e1;
+    }
+
+    /* Patient Chart Strip */
+    .chart-strip {
+      background: rgba(255, 253, 249, 0.97);
+      border: 2px solid #cbd5e1;
+      border-radius: 16px;
+      padding: 10px 14px;
+      margin-bottom: 14px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 8px;
+      box-shadow: var(--shadow-lg);
+    }
+
+    .chart-cell {
+      background: #f8fafc;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 6px 10px;
+    }
+
+    .chart-lbl {
+      font-size: 0.69rem;
+      text-transform: uppercase;
+      font-weight: 800;
+      color: var(--ink-muted);
+      letter-spacing: 0.4px;
+    }
+
+    .chart-val {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 0.96rem;
+      font-weight: 700;
+      margin-top: 1px;
+    }
+
+    .chart-val.red { color: var(--pep-red-dark); }
+    .chart-val.green { color: var(--mint); }
+
+    /* Main Workspace Layout */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1.35fr 0.65fr;
+      gap: 16px;
+      align-items: start;
+    }
+
+    @media (max-width: 980px) {
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel {
+      background: var(--bg-card);
+      border: 2.5px solid var(--border-light);
+      border-radius: 20px;
+      padding: 16px 18px;
+      box-shadow: var(--shadow-lg);
+    }
+
+    /* Stability & Backpack Header */
+    .vitals-meter-wrap {
+      margin-bottom: 12px;
+      background: #f8fafc;
+      border: 2px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 9px 12px;
+    }
+
+    .meter-labels {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.84rem;
+      font-weight: 800;
+      margin-bottom: 5px;
+    }
+
+    .meter-bar-bg {
+      height: 14px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .meter-bar-fill {
+      height: 100%;
+      width: 75%;
+      background: linear-gradient(90deg, #2b8a3e, #40c057);
+      border-radius: 999px;
+      transition: width 0.35s ease, background 0.35s ease;
+    }
+
+    .inventory-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 7px;
+      margin-bottom: 12px;
+    }
+
+    @media (max-width: 720px) {
+      .inventory-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .inv-slot {
+      background: #f1f5f9;
+      border: 2px dashed #cbd5e1;
+      border-radius: 12px;
+      padding: 6px 4px;
+      text-align: center;
+      transition: all 0.2s ease;
+      opacity: 0.72;
+    }
+
+    .inv-slot.collected {
+      background: #ebfbee;
+      border: 2px solid var(--mint-bright);
+      opacity: 1;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 10px rgba(43, 138, 62, 0.16);
+    }
+
+    .inv-icon {
+      font-size: 1.3rem;
+      line-height: 1.1;
+    }
+
+    .inv-name {
+      font-size: 0.69rem;
+      font-weight: 800;
+      margin-top: 3px;
+      line-height: 1.15;
+    }
+
+    /* Maze Grid */
+    .maze-wrap {
+      background: #0f1f38;
+      border: 4px solid #339af0;
+      border-radius: 18px;
+      padding: 10px;
+      margin-bottom: 12px;
+      position: relative;
+      transition: border-color 0.3s ease;
+    }
+
+    .maze-wrap.crisis-mode {
+      border-color: var(--pep-red);
+      box-shadow: 0 0 22px rgba(224, 49, 49, 0.45);
+    }
+
+    .maze-grid {
+      display: grid;
+      grid-template-columns: repeat(11, 1fr);
+      gap: 4px;
+      aspect-ratio: 11 / 9;
+      width: 100%;
+    }
+
+    .cell {
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      font-size: 1.32rem;
+      user-select: none;
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+
+    @media (max-width: 600px) {
+      .cell {
+        font-size: 1rem;
+        border-radius: 5px;
+      }
+    }
+
+    .cell.wall {
+      background: linear-gradient(145deg, #1e3a5f 0%, #152a46 100%);
+      border: 1px solid #2b4c78;
+    }
+
+    .cell.wall::after {
+      content: "❄️";
+      font-size: 0.68rem;
+      opacity: 0.3;
+    }
+
+    .cell.floor {
+      background: #f0f7ff;
+      cursor: pointer;
+    }
+
+    .cell.floor:hover {
+      background: #d0ebff;
+    }
+
+    .cell.visited-floor {
+      background: #e3fafc;
+    }
+
+    .cell.gate-locked {
+      background: #ffe3e3;
+      border: 2px dashed var(--pep-red);
+      cursor: not-allowed;
+    }
+
+    .cell.gate-open {
+      background: #d3f9d8;
+      border: 1.5px solid var(--mint-bright);
+      cursor: pointer;
+    }
+
+    .cell.item-tile {
+      background: #fff9db;
+      border: 2px solid var(--gold);
+      cursor: pointer;
+      animation: pulseGold 1.9s infinite;
+    }
+
+    .cell.santa-tile {
+      background: #fff5f5;
+      border: 2.5px solid var(--pep-red);
+      cursor: pointer;
+    }
+
+    .cell.santa-tile.unlocked {
+      background: #ebfbee;
+      border-color: var(--mint-bright);
+      animation: pulseGreen 1.5s infinite;
+    }
+
+    .cell.fogged {
+      background: #0b1628 !important;
+      border-color: #0b1628 !important;
+      animation: none !important;
+    }
+
+    .cell.fogged * {
+      visibility: hidden;
+    }
+
+    @keyframes pulseGold {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(245, 159, 0, 0.45); }
+      50% { box-shadow: 0 0 0 5px rgba(245, 159, 0, 0); }
+    }
+
+    @keyframes pulseGreen {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(64, 192, 87, 0.55); }
+      50% { box-shadow: 0 0 0 6px rgba(64, 192, 87, 0); }
+    }
+
+    .player-sprite {
+      font-size: 1.42rem;
+      z-index: 4;
+      filter: drop-shadow(0 2px 3px rgba(0,0,0,0.35));
+    }
+
+    .lock-badge {
+      position: absolute;
+      bottom: 1px;
+      right: 2px;
+      font-size: 0.7rem;
+    }
+
+    /* Maze Footer */
+    .maze-footer {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .legend-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--ink-muted);
+    }
+
+    .dpad {
+      display: inline-grid;
+      grid-template-columns: repeat(3, 36px);
+      grid-template-rows: repeat(2, 34px);
+      gap: 4px;
+    }
+
+    .dpad button {
+      border: 2px solid #cbd5e1;
+      background: #f8fafc;
+      border-radius: 9px;
+      font-weight: 800;
+      font-size: 0.95rem;
+      cursor: pointer;
+    }
+
+    .dpad button:hover {
+      background: #e7f5ff;
+      border-color: var(--ice);
+    }
+
+    /* Right Column: Shift Log & 8 Final Review Questions */
+    .side-col {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .side-heading {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.06rem;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .status-banner {
+      background: linear-gradient(135deg, #e7f5ff 0%, #f3f0ff 100%);
+      border: 2px solid #91a7ff;
+      border-radius: 14px;
+      padding: 11px 13px;
+      font-size: 0.87rem;
+      line-height: 1.42;
+      font-weight: 700;
+    }
+
+    .status-banner.crisis {
+      background: linear-gradient(135deg, #fff5f5 0%, #ffe3e3 100%);
+      border-color: var(--pep-red);
+      color: #7f1d1d;
+    }
+
+    .story-log {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 165px;
+      overflow-y: auto;
+      padding-right: 3px;
+      margin-top: 8px;
+    }
+
+    .log-entry {
+      background: #f8fafc;
+      border-left: 3.5px solid var(--ice);
+      border-radius: 0 8px 8px 0;
+      padding: 6px 9px;
+      font-size: 0.79rem;
+      line-height: 1.32;
+    }
+
+    .log-entry.alert {
+      border-left-color: var(--pep-red);
+      background: #fff5f5;
+    }
+
+    .log-entry.win {
+      border-left-color: var(--mint);
+      background: #ebfbee;
+    }
+
+    .q-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 290px;
+      overflow-y: auto;
+      padding-right: 3px;
+    }
+
+    .q-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      background: #f8fafc;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 6px 9px;
+      font-size: 0.8rem;
+      line-height: 1.32;
+      cursor: pointer;
+    }
+
+    .q-item input {
+      margin-top: 2px;
+      accent-color: var(--mint);
+    }
+
+    /* Modals */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(6, 12, 24, 0.82);
+      z-index: 60;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-overlay.open {
+      display: flex;
+    }
+
+    /* Animated Video-Like Cutscene Theater */
+    .cinema-card {
+      background: #0d1b31;
+      color: #f8fafc;
+      border: 3.5px solid var(--gold);
+      border-radius: 24px;
+      max-width: 720px;
+      width: 100%;
+      overflow: hidden;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+    }
+
+    .cinema-card.crisis-theme {
+      border-color: var(--pep-red);
+    }
+
+    .cinema-stage {
+      height: 215px;
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(180deg, #091529 0%, #163056 68%, #e7f5ff 68%, #ffffff 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .cinema-stage.crisis-bg {
+      background: linear-gradient(180deg, #2b0909 0%, #5c1414 68%, #1e293b 68%, #0f172a 100%);
+    }
+
+    .cinema-stage.victory-bg {
+      background: linear-gradient(180deg, #071936 0%, #153e75 62%, #fef9c3 62%, #fffbeb 100%);
+    }
+
+    .cinema-actor {
+      position: absolute;
+      font-size: 3.2rem;
+      transition: all 0.6s ease;
+      filter: drop-shadow(0 6px 10px rgba(0,0,0,0.4));
+    }
+
+    @keyframes sleighFly {
+      0% { transform: translate(-180px, -18px) rotate(-6deg); }
+      45% { transform: translate(-10px, 8px) rotate(12deg); }
+      70% { transform: translate(15px, 24px) rotate(42deg); }
+      100% { transform: translate(15px, 24px) rotate(42deg); }
+    }
+
+    @keyframes pulseAlarm {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.18); opacity: 0.75; }
+    }
+
+    @keyframes sleighVictory {
+      0% { transform: translate(-190px, 16px) rotate(0deg); }
+      50% { transform: translate(0px, -22px) rotate(-8deg); }
+      100% { transform: translate(190px, -52px) rotate(-14deg); }
+    }
+
+    .anim-crash { animation: sleighFly 3.2s ease-in-out infinite; }
+    .anim-alarm { animation: pulseAlarm 1.1s ease-in-out infinite; }
+    .anim-fly-win { animation: sleighVictory 3.6s ease-in-out infinite; }
+
+    .cinema-caption-box {
+      padding: 20px 24px 22px;
+      background: #10203a;
+    }
+
+    .cinema-kicker {
+      display: inline-block;
+      font-size: 0.74rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: rgba(245, 159, 0, 0.2);
+      color: #ffd43b;
+      margin-bottom: 6px;
+    }
+
+    .cinema-kicker.red {
+      background: rgba(224, 49, 49, 0.28);
+      color: #ffa8a8;
+    }
+
+    .cinema-title {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.48rem;
+      color: #ffffff;
+      margin-bottom: 8px;
+    }
+
+    .cinema-narrative {
+      font-size: 0.96rem;
+      line-height: 1.55;
+      color: #e2e8f0;
+      min-height: 68px;
+      margin-bottom: 16px;
+    }
+
+    .cinema-controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .scene-dots {
+      display: flex;
+      gap: 6px;
+    }
+
+    .scene-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #334155;
+    }
+
+    .scene-dot.active {
+      background: var(--gold);
+      width: 24px;
+      border-radius: 999px;
+    }
+
+    /* Encounter Question Card (4 Choices) */
+    .enc-card {
+      background: #fffdf9;
+      border: 3.5px solid var(--gold);
+      border-radius: 22px;
+      max-width: 710px;
+      width: 100%;
+      max-height: 92vh;
+      overflow-y: auto;
+      padding: 20px 24px;
+      box-shadow: 0 22px 50px rgba(0, 0, 0, 0.5);
+    }
+
+    .enc-card.crisis-border {
+      border-color: var(--pep-red);
+    }
+
+    .enc-top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+
+    .enc-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #fff9db;
+      border: 1.5px solid var(--gold);
+      color: #9c6200;
+      font-size: 0.76rem;
+      font-weight: 800;
+      padding: 4px 11px;
+      border-radius: 999px;
+    }
+
+    .diff-badge {
+      font-size: 0.74rem;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #e7f5ff;
+      color: #1864ab;
+    }
+
+    .diff-badge.hard {
+      background: #ffe3e3;
+      color: #a61e1e;
+    }
+
+    .enc-card h3 {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.36rem;
+      margin-bottom: 8px;
+    }
+
+    .enc-prompt {
+      background: #f8fafc;
+      border-left: 4px solid var(--ice);
+      padding: 10px 13px;
+      border-radius: 0 11px 11px 0;
+      font-size: 0.92rem;
+      line-height: 1.46;
+      margin-bottom: 13px;
+    }
+
+    .opt-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .opt-btn {
+      text-align: left;
+      background: #ffffff;
+      border: 2.5px solid #cbd5e1;
+      border-radius: 13px;
+      padding: 10px 13px;
+      cursor: pointer;
+      transition: all 0.13s ease;
+    }
+
+    .opt-btn:hover:not(:disabled) {
+      border-color: var(--ice);
+      background: var(--ice-light);
+      transform: translateX(3px);
+    }
+
+    .opt-btn:disabled {
+      cursor: default;
+    }
+
+    .opt-btn.correct-pick {
+      border-color: var(--mint-bright);
+      background: #ebfbee;
+    }
+
+    .opt-btn.wrong-pick {
+      border-color: var(--pep-red);
+      background: #fff5f5;
+    }
+
+    .opt-main {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 0.94rem;
+      font-weight: 700;
+      color: var(--ink-dark);
+      display: block;
+    }
+
+    .opt-hint {
+      font-size: 0.79rem;
+      color: var(--ink-muted);
+      font-weight: 700;
+      margin-top: 2px;
+      display: block;
+    }
+
+    .feedback-panel {
+      display: none;
+      margin-top: 13px;
+      border-radius: 14px;
+      padding: 12px 14px;
+      border: 2px solid transparent;
+    }
+
+    .feedback-panel.show {
+      display: block;
+    }
+
+    .feedback-panel.good {
+      background: #ebfbee;
+      border-color: var(--mint-bright);
+    }
+
+    .feedback-panel.warn {
+      background: #fff5f5;
+      border-color: var(--pep-red);
+    }
+
+    .fb-title {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.05rem;
+      margin-bottom: 4px;
+    }
+
+    .fb-body {
+      font-size: 0.89rem;
+      line-height: 1.44;
+      margin-bottom: 10px;
+    }
+
+    .btn-continue {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 0.96rem;
+      font-weight: 700;
+      background: var(--mint);
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      padding: 9px 17px;
+      cursor: pointer;
+      box-shadow: 0 3px 0 #1b5e20;
+    }
+
+    /* Questions Editor Modal */
+    .q-edit-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .q-edit-row span {
+      font-family: 'Fredoka', sans-serif;
+      font-weight: 700;
+      color: var(--berry);
+      min-width: 28px;
+    }
+
+    .q-edit-row input {
+      flex: 1;
+      padding: 7px 10px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 9px;
+      font-family: 'Nunito', sans-serif;
+      font-size: 0.86rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <!-- Top Single-Player HUD -->
+    <header class="topbar">
+      <div class="title-area">
+        <h1>🧭 North Pole Nurse Maze: Operation Save Santa <span class="pill-tag">Single-Player Story Mode</span></h1>
+        <p>Navigate locked hospital wings, survive an acute mid-shift complication, and save Santa Claus so Christmas can fly!</p>
+      </div>
+      <div class="controls-row">
+        <div class="stat-pill">⭐ Score: <strong id="player-score">0</strong></div>
+        <div class="stat-pill">📈 Difficulty: <strong id="diff-level">Level 1</strong></div>
+        <button class="btn btn-gold" onclick="replayIntroCutscene()">🎬 Intro Story</button>
+        <button class="btn btn-ice" id="fog-btn" onclick="toggleFog()">🔦 Blizzard Fog: ON</button>
+        <button class="btn btn-purple" onclick="openQModal()">📋 8 Review Qs (<span id="q-count">0</span>/8)</button>
+        <button class="btn btn-light" onclick="resetGame()">↺ Restart</button>
+      </div>
+    </header>
+
+    <!-- Santa Chart Snapshot -->
+    <section class="chart-strip">
+      <div class="chart-cell">
+        <div class="chart-lbl">Patient &amp; Dx</div>
+        <div class="chart-val">Santa (1,756y) • R Pneumothorax</div>
+      </div>
+      <div class="chart-cell">
+        <div class="chart-lbl">Vitals &amp; O2</div>
+        <div class="chart-val" id="vital-o2-cell">RR 24 • SpO2 96% (2L NC)</div>
+      </div>
+      <div class="chart-cell">
+        <div class="chart-lbl">Chest Tube &amp; Leak</div>
+        <div class="chart-val red" id="vital-tube-cell">Dry Suction • Air Leak = 3</div>
+      </div>
+      <div class="chart-cell">
+        <div class="chart-lbl">Pending &amp; Access</div>
+        <div class="chart-val">0600 Labs/CXR • 20G L PIV</div>
+      </div>
+      <div class="chart-cell">
+        <div class="chart-lbl">Comorbidities &amp; Mobility</div>
+        <div class="chart-val green">T2DM, HTN, HLD, Obesity • BSC</div>
+      </div>
+    </section>
+
+    <!-- Main Workspace -->
+    <section class="main-grid">
+      <!-- Left: Stability Meter + Backpack + Tricky Maze -->
+      <div class="panel">
+        <div class="vitals-meter-wrap">
+          <div class="meter-labels">
+            <span>❤️ Santa's Clinical Stability Meter</span>
+            <span id="stability-text">75% — Guarded (Right Pneumothorax)</span>
+          </div>
+          <div class="meter-bar-bg">
+            <div class="meter-bar-fill" id="stability-bar"></div>
+          </div>
+        </div>
+
+        <div class="inventory-grid" id="inventory-grid"></div>
+
+        <div class="maze-wrap" id="maze-wrap">
+          <div class="maze-grid" id="maze-grid"></div>
+        </div>
+
+        <div class="maze-footer">
+          <div class="legend-row">
+            <span>🧝‍⚕️ = You (Arrows / WASD / Click Tile)</span>
+            <span>🚧 = Security Gate (Unlocks as you progress)</span>
+            <span>🎅 = Santa's ICU Bay</span>
+          </div>
+          <div class="dpad" aria-label="Directional Controls">
+            <div></div>
+            <button onclick="tryMove(0, -1)" title="Up">▲</button>
+            <div></div>
+            <button onclick="tryMove(-1, 0)" title="Left">◄</button>
+            <button onclick="tryMove(0, 1)" title="Down">▼</button>
+            <button onclick="tryMove(1, 0)" title="Right">►</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Mission Status, Live Story Feed & 8 Final Review Questions -->
+      <aside class="side-col">
+        <div class="panel">
+          <div class="side-heading">
+            <span>📡 Shift Command &amp; Story Log</span>
+            <span style="font-size:0.78rem; color:var(--ink-muted);" id="step-counter">Steps: 0</span>
+          </div>
+          <div class="status-banner" id="mission-status">
+            <strong>Phase 1 (West Wing):</strong> Collect the first 3 bedside assessment &amp; safety items to unlock the East Wing security gate (🚧).
+          </div>
+          <div class="story-log" id="story-log"></div>
+        </div>
+
+        <div class="panel">
+          <div class="side-heading">
+            <span>✅ 8 Final Review Questions</span>
+            <button class="btn btn-purple" style="padding:4px 9px; font-size:0.76rem;" onclick="openQModal()">Edit</button>
+          </div>
+          <div class="q-list" id="q-checklist"></div>
+        </div>
+      </aside>
+    </section>
+  </div>
+
+  <!-- Video-Like Animated Story Cutscene Modal -->
+  <div class="modal-overlay" id="cinema-modal">
+    <div class="cinema-card" id="cinema-card">
+      <div class="cinema-stage" id="cinema-stage"></div>
+      <div class="cinema-caption-box">
+        <div class="cinema-kicker" id="cinema-kicker">NORTH POLE MEDICAL DISPATCH</div>
+        <h2 class="cinema-title" id="cinema-title">Scene Title</h2>
+        <p class="cinema-narrative" id="cinema-narrative"></p>
+        <div class="cinema-controls">
+          <div class="scene-dots" id="scene-dots"></div>
+          <div style="display:flex; gap:8px;">
+            <button class="btn btn-light" id="cinema-skip-btn" onclick="finishCutscene()">Skip Scene</button>
+            <button class="btn btn-gold" id="cinema-next-btn" onclick="nextCutsceneSlide()">Next Scene ▶</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4-Choice Clinical Decision Modal -->
+  <div class="modal-overlay" id="enc-modal">
+    <div class="enc-card" id="enc-card">
+      <div class="enc-top-row">
+        <span class="enc-badge" id="enc-badge">STATION</span>
+        <span class="diff-badge" id="diff-badge">DIFFICULTY: LEVEL 1</span>
+      </div>
+      <h3 id="enc-title">Title</h3>
+      <p class="enc-prompt" id="enc-prompt"></p>
+      <div class="opt-list" id="opt-list"></div>
+      <div class="feedback-panel" id="fb-panel">
+        <div class="fb-title" id="fb-title"></div>
+        <p class="fb-body" id="fb-body"></p>
+        <button class="btn-continue" id="fb-btn" onclick="closeEncModal()">Continue Mission ➔</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit 8 Final Review Questions Modal -->
+  <div class="modal-overlay" id="q-modal" onclick="if(event.target===this) closeQModal()">
+    <div class="enc-card" style="border-color: var(--berry);">
+      <h3>📋 Customize Your Group's 8 Final Review Questions</h3>
+      <p style="font-size:0.86rem; color:var(--ink-muted); margin-bottom:12px;">
+        Edit or paste your handout's 8 Final Review Questions below so you can verify every question while playing.
+      </p>
+      <div id="q-edit-list"></div>
+      <div style="display:flex; justify-content:flex-end; gap:9px; margin-top:14px;">
+        <button class="btn btn-light" onclick="closeQModal()">Cancel</button>
+        <button class="btn-continue" onclick="saveQEdits()">Save 8 Questions</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // 11 cols x 9 rows tricky maze:
+    // 0 = corridor, 1 = ice wall, 2 = East Wing Security Gate (x:5, y:4) unlocks after 3 items!
+    const MAZE_MAP = [
+      [0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0],
+      [1, 0, 1, 0, 1, 0, 1, 0, 1, 1, 0],
+      [0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0],
+      [0, 1, 1, 1, 1, 1, 1, 0, 1, 0, 1],
+      [0, 0, 0, 1, 0, 2, 0, 0, 0, 0, 0],
+      [1, 1, 0, 1, 0, 1, 1, 1, 1, 1, 0],
+      [0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0],
+      [0, 1, 1, 1, 1, 1, 0, 1, 1, 1, 0],
+      [0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0]
+    ];
+
+    // 6 items with escalating difficulty (Levels 1 to 6) + 4 options each.
+    // Options are dynamically shuffled every time an encounter opens so the right letter is never predictable!
+    const ITEMS = [
+      {
+        id: "o2_scope",
+        wing: "west",
+        x: 4, y: 0,
+        icon: "🫁",
+        shortName: "1. O2 & Lungs",
+        badge: "WEST WING • STATION 1 OF 6",
+        difficulty: "Level 1 • Foundations",
+        hard: false,
+        title: "Stethoscope & 2L Oxygen Baseline Check",
+        prompt: "You receive handoff on Santa Claus (1,756 y/o) after his practice sleigh crash into a snow-covered tree. He has a right-sided pneumothorax on dry suction, RR 24, SpO2 96% on 2L NC, diminished right-lobe breath sounds, and mild SOB on exertion. Which assessment action takes immediate priority?",
+        options: [
+          {
+            text: "Auscultate bilateral breath sounds, verify 2L oxygen delivery/SpO2, and confirm chest tube drainage patency",
+            hint: "Airway, breathing & system integrity",
+            correct: true,
+            feedback: "Spot-on! In a patient with a right pneumothorax, tachypnea (RR 24), and exertional SOB, assessing lung expansion, oxygenation, and chest tube patency comes first."
+          },
+          {
+            text: "Flush his saline-locked 20G left forearm peripheral IV before examining his chest",
+            hint: "Secondary vascular task",
+            correct: false,
+            feedback: "Maintaining IV access is useful, but respiratory assessment and chest drain patency take priority over a saline-locked PIV."
+          },
+          {
+            text: "Review his hyperlipidemia diet pamphlet while waiting for 0600 labs",
+            hint: "Chronic teaching before acute breathing check",
+            correct: false,
+            feedback: "Chronic nutrition teaching waits until acute respiratory status and chest drainage function are confirmed."
+          },
+          {
+            text: "Turn off his 2L nasal cannula for 15 minutes to test if he can maintain SpO2 on room air",
+            hint: "Unordered oxygen weaning",
+            correct: false,
+            feedback: "Never discontinue ordered oxygen without an order and full respiratory evaluation—especially while RR is 24 with diminished right breath sounds."
+          }
+        ]
+      },
+      {
+        id: "leak_gauge",
+        wing: "west",
+        x: 0, y: 6,
+        icon: "🫧",
+        shortName: "2. Air Leak (3)",
+        badge: "WEST WING • STATION 2 OF 6",
+        difficulty: "Level 2 • System Troubleshooting",
+        hard: false,
+        title: "Dry Suction & Air Leak Meter (Chamber C = 3)",
+        prompt: "You inspect Santa's dry-suction drainage unit: his insertion site is clean/intact with no crepitus or fluid drainage, and Chamber C (Air Leak Meter) reads 3. What is your best nursing action?",
+        options: [
+          {
+            text: "Assess Santa's respiratory status first, trace and tighten all tubing connections from patient to drain, and trend the meter",
+            hint: "Patient-first + systematic connection check",
+            correct: true,
+            feedback: "Correct! Always evaluate the patient first, inspect every connection from the chest tube to the drainage unit to rule out a loose external connection, and trend the air leak reading."
+          },
+          {
+            text: "Vigorously strip and milk the chest tubing from top to bottom to clear air pockets",
+            hint: "High-pressure tubing stripping",
+            correct: false,
+            feedback: "Unsafe! Vigorous stripping or milking generates extreme negative intrathoracic pressure that can damage pleural tissue."
+          },
+          {
+            text: "Clamp the chest tube for 30 minutes to determine whether the air leak stops",
+            hint: "Prolonged clamping with active air leak",
+            correct: false,
+            feedback: "Dangerous! Clamping a chest tube when an air leak is active traps air in the pleural space and can cause a life-threatening tension pneumothorax."
+          },
+          {
+            text: "Increase the dry suction dial to maximum without a provider order to force the meter to 0",
+            hint: "Unauthorized suction adjustment",
+            correct: false,
+            feedback: "Suction levels require a provider order—higher suction will not fix a loose connection and can worsen an alveolar air leak."
+          }
+        ]
+      },
+      {
+        id: "mobility_strap",
+        wing: "west",
+        x: 4, y: 8,
+        icon: "🚶",
+        shortName: "3. Safe Mobility",
+        badge: "WEST WING • STATION 3 OF 6",
+        difficulty: "Level 3 • Ambulation & Positioning",
+        hard: false,
+        title: "Bedside Commode Mobility & Tubing Safety",
+        prompt: "Santa ambulates to the bedside commode and reports mild shortness of breath on exertion. Which combination of actions safely protects his chest tube and oxygenation during mobility?",
+        options: [
+          {
+            text: "Keep the chest tube UNCLAMPED, keep the unit upright below chest level without dependent loops, and pace activity with SpO2 checks",
+            hint: "Gravity drainage + unclamped patency + pacing",
+            correct: true,
+            feedback: "Great job! Keeping the tube unclamped and the drainage unit upright below chest level prevents air trapping and backflow, while pacing prevents exertional desaturation."
+          },
+          {
+            text: "Apply padded clamps to the chest tube while he walks to the commode so tubing tension cannot pull fluid back",
+            hint: "Routine clamping during ambulation",
+            correct: false,
+            feedback: "Never clamp a chest tube for routine ambulation or transport—trapped air can rapidly trigger a tension pneumothorax."
+          },
+          {
+            text: "Place the drainage unit on the bedside chair beside him so he does not trip over the tubing",
+            hint: "Unit elevated near/above chest level",
+            correct: false,
+            feedback: "The drainage system must stay upright and below chest level at all times so fluid and air cannot re-enter the pleural space."
+          },
+          {
+            text: "Have him walk briskly to the commode and back to build endurance quickly",
+            hint: "Unpaced exertion with dyspnea",
+            correct: false,
+            feedback: "Rushing increases oxygen consumption and worsens exertional SOB—paced, assisted mobility is required."
+          }
+        ]
+      },
+      {
+        id: "spirometer",
+        wing: "east",
+        x: 10, y: 2,
+        icon: "🌬️",
+        shortName: "4. Lung Expansion",
+        badge: "EAST WING • STATION 4 OF 6",
+        difficulty: "Level 4 • Clinical Application",
+        hard: true,
+        title: "Post-Crisis Pulmonary Hygiene & Re-Expansion",
+        prompt: "Now that Santa is restabilized after the Code Snowflake crisis, his right-lobe breath sounds remain diminished and he splints his right chest when breathing. Which nursing plan best promotes right lung re-expansion?",
+        options: [
+          {
+            text: "Coach hourly incentive spirometry, supported deep breathing/coughing with chest splinting, upright positioning, and ordered analgesia",
+            hint: "Multimodal alveolar expansion & comfort",
+            correct: true,
+            feedback: "Excellent! Pain control, upright positioning, splinted coughing, and hourly incentive spirometry promote deep inspiration and alveolar re-expansion."
+          },
+          {
+            text: "Position Santa supine with the head of the bed flat so his right lung rests evenly",
+            hint: "Flat supine positioning",
+            correct: false,
+            feedback: "Lying flat compresses the diaphragm and reduces lung volumes—semi-Fowler's or upright positioning optimizes lung expansion."
+          },
+          {
+            text: "Advise Santa to take quick, shallow breaths so his air leak meter stays low",
+            hint: "Promoting hypoventilation",
+            correct: false,
+            feedback: "Shallow breathing leads to atelectasis and retained secretions; deep, controlled breaths via incentive spirometry are needed."
+          },
+          {
+            text: "Withhold all pain medication so his respiratory rate stays at 24 breaths/min",
+            hint: "Untreated chest wall pain",
+            correct: false,
+            feedback: "Untreated pain causes splinting and shallow breathing—balanced analgesia supports effective deep breathing while monitoring respiratory status."
+          }
+        ]
+      },
+      {
+        id: "labs_cxr",
+        wing: "east",
+        x: 6, y: 6,
+        icon: "🧪",
+        shortName: "5. 0600 Labs/CXR",
+        badge: "EAST WING • STATION 5 OF 6",
+        difficulty: "Level 5 • NGN Cue Analysis",
+        hard: true,
+        title: "0600 Labs, Repeat CXR & Comorbidity Integration",
+        prompt: "Santa's 0600 labs and follow-up chest X-ray return while you manage his Type 2 diabetes, hypertension, hyperlipidemia, and obesity (BP 133/72, HR 89, Temp 37°C). Which clinical judgment decision is most accurate?",
+        options: [
+          {
+            text: "Compare the repeat CXR against baseline to verify right lung re-expansion while continuing routine blood glucose and BP surveillance",
+            hint: "Integrating imaging + chronic metabolic control",
+            correct: true,
+            feedback: "Spot-on NGN analysis! Repeat CXR directly confirms pneumothorax resolution, while acute trauma/stress can destabilize blood glucose and blood pressure in T2DM and HTN."
+          },
+          {
+            text: "Confirm lung re-expansion solely by checking that his temperature remains 37°C and WBC is normal",
+            hint: "Relying on infection markers for pneumothorax",
+            correct: false,
+            feedback: "Normal temperature and WBC rule out acute infection, not residual pleural air—a chest X-ray is required to evaluate lung re-expansion."
+          },
+          {
+            text: "Hold his scheduled antihypertensive and diabetes checks until the chest tube is removed",
+            hint: "Stopping chronic disease management",
+            correct: false,
+            feedback: "Chronic conditions require continuous monitoring during acute hospitalization to prevent glycemic or hypertensive complications."
+          },
+          {
+            text: "Give Santa high-sugar eggnog before ambulating to prevent exertional shortness of breath",
+            hint: "Harmful for Type 2 diabetes & obesity",
+            correct: false,
+            feedback: "High-sugar drinks can cause hyperglycemia in Type 2 diabetes and do not treat pneumothorax-related exertional dyspnea."
+          }
+        ]
+      },
+      {
+        id: "emergency_kit",
+        wing: "east",
+        x: 6, y: 8,
+        icon: "🧰",
+        shortName: "6. Rescue Protocol",
+        badge: "EAST WING • STATION 6 OF 6",
+        difficulty: "Level 6 • High-Stakes Emergency",
+        hard: true,
+        title: "Disconnection vs. Accidental Dislodgement Protocol",
+        prompt: "You stock Santa's bedside rescue kit (sterile normal saline/water, petroleum gauze, occlusive tape, padded clamps). During a shift check, which emergency action matches the exact mechanical failure?",
+        options: [
+          {
+            text: "If tubing disconnects from the unit, submerge the end 1–2 inches in sterile NS/water; if the tube pulls out of the chest, apply a 3-sided occlusive dressing and call MD STAT",
+            hint: "Temporary water seal vs. flutter-valve dressing",
+            correct: true,
+            feedback: "Textbook mastery! Submerging disconnected tubing restores a temporary water seal immediately, whereas a 3-sided occlusive dressing lets trapped air escape without sucking air in if the tube dislodges."
+          },
+          {
+            text: "If the chest tube pulls out of Santa's chest, push it back into the incision immediately and tape it down",
+            hint: "Reinserting a dislodged tube",
+            correct: false,
+            feedback: "Never reinsert a dislodged chest tube—that introduces severe infection and tissue trauma. Cover with a 3-sided sterile dressing and notify the provider STAT."
+          },
+          {
+            text: "If tubing disconnects from the drainage unit, clamp the tube tightly for 2 hours until a new unit arrives",
+            hint: "Prolonged clamping after disconnection",
+            correct: false,
+            feedback: "Clamping with an active air leak can cause a tension pneumothorax—submerge the tip in sterile fluid to create an immediate water seal and reconnect cleanly."
+          },
+          {
+            text: "Tape all four sides of a dressing tightly over a dislodged chest tube site so no air can exit the chest",
+            hint: "4-sided seal trapping pleural air",
+            correct: false,
+            feedback: "Sealing all four sides traps escaping air inside the pleural cavity and can precipitate a tension pneumothorax—leave one side unsealed as a one-way flutter valve."
+          }
+        ]
+      }
+    ];
+
+    // Mid-game crisis triggered after collecting the 3 West Wing items!
+    const CRISIS_ENCOUNTER = {
+      badge: "🚨 CODE SNOWFLAKE • ACUTE SHIFT DETERIORATION",
+      difficulty: "CRITICAL • NGN PRIORITY ACTION",
+      hard: true,
+      title: "Sudden Respiratory Distress & Spiking Air Leak!",
+      prompt: "ALARM! As you unlock the East Wing gate, Santa suddenly develops severe shortness of breath, restlessness, tachycardia (HR 124), SpO2 dropping to 87% on 2L NC, absent right breath sounds, and continuous bubbling across the air leak meter! What is your FIRST priority sequence?",
+      options: [
+        {
+          text: "Assess Santa immediately (airway/breathing/trachea/chest symmetry), check tubing for kinks/disconnection, raise O2 as ordered/needed, and notify the provider STAT for suspected tension/worsening pneumothorax",
+          hint: "Immediate bedside assessment + patency + STAT escalation",
+          correct: true,
+          feedback: "Life-saving nursing judgment! Sudden hypoxia, tachycardia, absent breath sounds, and air-leak surge signal possible tension or worsening pneumothorax—assess the patient and tube immediately and call the provider STAT."
+        },
+        {
+          text: "Clamp the chest tube immediately to stop the continuous bubbling and recheck vital signs in 15 minutes",
+          hint: "Clamping during acute respiratory collapse",
+          correct: false,
+          feedback: "Critical error! Clamping a chest tube during acute pneumothorax worsening traps pressure in the chest and accelerates cardiovascular collapse."
+        },
+        {
+          text: "Leave Santa's bedside to walk down the hall and look up his 0600 lab results first",
+          hint: "Abandoning an unstable patient",
+          correct: false,
+          feedback: "Never leave an acutely hypoxic, tachycardic patient unattended—stay at the bedside, assess, support oxygenation, and call for help."
+        },
+        {
+          text: "Place Santa flat in Trendelenburg position and administer his routine oral hyperlipidemia medication",
+          hint: "Unsafe positioning & non-urgent med",
+          correct: false,
+          feedback: "Trendelenburg worsens diaphragmatic pressure and dyspnea; keep him upright to ease breathing while addressing the chest tube emergency."
+        }
+      ]
+    };
+
+    // Final Santa Clearance Encounter at (10, 8)
+    const SANTA_GOAL = {
+      icon: "🎅",
+      badge: "SANTA'S ICU BAY • FINAL SLEIGH CLEARANCE",
+      difficulty: "FINAL BOSS • DISCHARGE & REMOVAL",
+      hard: true,
+      title: "Clear Santa Claus to Save Christmas!",
+      prompt: "You made it to Santa's ICU bay with all 6 supplies and guided him safely through the Code Snowflake crisis! Which complete set of clinical findings confirms Santa is ready for chest tube removal/weaning and safe discharge for his sleigh run?",
+      options: [
+        {
+          text: "Repeat CXR confirms right lung re-expansion, air leak meter resolved (0), stable SpO2/vitals at rest & activity, T2DM/HTN controlled, and patient/family red-flag teaching completed",
+          hint: "Objective imaging + resolved leak + clinical & teaching readiness",
+          correct: true,
+          feedback: "CHRISTMAS IS SAVED! Confirmed lung re-expansion on CXR, resolved air leak, stable respiratory and metabolic status, and verified patient teaching mean Santa is cleared for takeoff!"
+        },
+        {
+          text: "Air leak meter remains at 3, right breath sounds are still absent, and Santa has severe SOB at rest",
+          hint: "Unresolved pneumothorax & active leak",
+          correct: false,
+          feedback: "Not cleared! Persistent air leak and absent breath sounds indicate the lung has not re-expanded."
+        },
+        {
+          text: "Pull the chest tube without checking a follow-up CXR and discharge him immediately without post-removal monitoring",
+          hint: "Skipping imaging & post-removal checks",
+          correct: false,
+          feedback: "Post-removal assessment and follow-up CXR are essential to ensure the pneumothorax does not recur after tube removal."
+        },
+        {
+          text: "Discharge Santa with his chest tube still attached to wall suction on his sleigh",
+          hint: "Unsafe equipment discharge",
+          correct: false,
+          feedback: "Santa cannot ride his sleigh connected to hospital wall suction—he needs confirmed lung re-expansion and safe medical clearance first."
+        }
+      ]
+    };
+
+    const DEFAULT_QS = [
+      "Final Review Q1 — Purpose & indications of a chest tube (pneumothorax / restoring negative pleural pressure)",
+      "Final Review Q2 — Drainage system setup, dry suction & air leak meter monitoring",
+      "Final Review Q3 — Chest tube assessment, breath sounds, vital signs & respiratory cues",
+      "Final Review Q4 — Clamping rules, tubing patency, positioning & ambulation safety",
+      "Final Review Q5 — Managing disconnection, dislodgement, kinks, or sudden respiratory changes",
+      "Final Review Q6 — Pain management, incentive spirometry, coughing & paced mobility",
+      "Final Review Q7 — Diagnostic & comorbidity coordination (0600 labs, CXR, T2DM, HTN, obesity)",
+      "Final Review Q8 — Readiness for chest tube removal/weaning & discharge teaching"
+    ];
+
+    // Cutscene definitions (Intro, Mid-Game Crisis, Victory)
+    const CUTSCENES = {
+      intro: {
+        crisis: false,
+        slides: [
+          {
+            stageClass: "",
+            actors: `<div class="cinema-actor anim-crash" style="left:42%; top:24%;">🛷🎅</div><div class="cinema-actor" style="right:16%; bottom:26%; font-size:3.6rem;">🌲❄️</div>`,
+            kicker: "NORTH POLE EMERGENCY DISPATCH • 02:15 AM",
+            title: "Disaster on the Practice Sleigh Run!",
+            text: "During a midnight test flight in heavy North Pole snow, Santa Claus (1,756 y/o) swerved to dodge a blizzard gust and crashed straight into a snow-covered pine tree—suffering a traumatic right-sided pneumothorax!"
+          },
+          {
+            stageClass: "",
+            actors: `<div class="cinema-actor" style="left:24%; bottom:24%; font-size:3.2rem;">🏥</div><div class="cinema-actor" style="left:48%; bottom:24%; font-size:3.1rem;">🎅🛏️</div><div class="cinema-actor anim-alarm" style="right:22%; top:22%; font-size:2.5rem;">🫧3️⃣</div>`,
+            kicker: "CHEST TUBE PLACED • SHIFT HANDOFF",
+            title: "Your Mission as Lead Nurse-Elf",
+            text: "Interventional Radiology placed a right chest tube on dry suction, and Chamber C shows an air leak meter reading of 3. With T2DM, HTN, hyperlipidemia, obesity, and pending 0600 labs/CXR, Santa needs sharp nursing care to recover before Christmas Eve!"
+          },
+          {
+            stageClass: "",
+            actors: `<div class="cinema-actor" style="left:22%; bottom:24%; font-size:3rem;">🧝‍⚕️</div><div class="cinema-actor" style="left:46%; bottom:26%; font-size:2.6rem;">🫁🫧🧰</div><div class="cinema-actor" style="right:20%; bottom:24%; font-size:3rem;">🚧🎅</div>`,
+            kicker: "HOW TO PLAY • SINGLE-PLAYER STRATEGY",
+            title: "Clear the West & East Wings to Save Santa",
+            text: "Navigate the foggy hospital maze: collect all 3 West Wing items to unlock the East Wing Security Gate, handle any sudden complications that strike mid-shift, gather the final 3 East Wing protocols, and clear Santa for takeoff!"
+          }
+        ]
+      },
+      crisis: {
+        crisis: true,
+        slides: [
+          {
+            stageClass: "crisis-bg",
+            actors: `<div class="cinema-actor anim-alarm" style="left:18%; top:18%; font-size:2.7rem;">🚨</div><div class="cinema-actor" style="left:45%; bottom:22%; font-size:3.2rem;">🎅😰</div><div class="cinema-actor anim-alarm" style="right:18%; top:18%; font-size:2.7rem;">📉87%</div>`,
+            kicker: "🚨 CODE SNOWFLAKE • THINGS GO WRONG!",
+            title: "Sudden Complication at the East Wing Gate!",
+            text: "Just as you unlock the East Wing gate, alarms blare across the unit! Santa suddenly grabs his right chest—his SpO2 plunges from 96% to 87%, heart rate jumps to 124 bpm, and the air leak meter surges with continuous bubbling!"
+          }
+        ]
+      },
+      victory: {
+        crisis: false,
+        slides: [
+          {
+            stageClass: "victory-bg",
+            actors: `<div class="cinema-actor" style="left:22%; bottom:24%; font-size:3.1rem;">🧝‍⚕️👏</div><div class="cinema-actor" style="left:48%; bottom:24%; font-size:3.1rem;">🩺📋</div><div class="cinema-actor" style="right:20%; bottom:24%; font-size:3.2rem;">🎅💪</div>`,
+            kicker: "LUNG RE-EXPANDED • AIR LEAK RESOLVED",
+            title: "Santa Makes a Full Recovery!",
+            text: "Thanks to your priority respiratory assessments, unclamped tubing care, incentive spirometry coaching, quick action during Code Snowflake, and 0600 lab/CXR follow-up, Santa's right lung is re-expanded and his chest tube is safely discontinued!"
+          },
+          {
+            stageClass: "victory-bg",
+            actors: `<div class="cinema-actor anim-fly-win" style="left:45%; top:26%; font-size:3.4rem;">🦌🛷🎅🎁</div><div class="cinema-actor" style="left:16%; bottom:20%; font-size:2.6rem;">🎄✨</div><div class="cinema-actor" style="right:16%; bottom:20%; font-size:2.6rem;">🎄✨</div>`,
+            kicker: "CHRISTMAS SAVED • MISSION COMPLETE",
+            title: "Up, Up, and Away Across the Night Sky!",
+            text: "With his blood pressure and blood glucose steady and his discharge safety plan in hand, Santa climbs aboard his sleigh and lifts off into the starry sky—delivering every gift on time because his nursing team saved the day!"
+          }
+        ]
+      }
+    };
+
+    let player = { x: 0, y: 0 };
+    let visited = new Set(["0,0"]);
+    let collectedIds = new Set();
+    let steps = 0;
+    let score = 0;
+    let stability = 75;
+    let fogMode = true;
+    let eastGateOpen = false;
+    let crisisTriggered = false;
+    let crisisResolved = false;
+    let currentEnc = null;
+    let encAnswered = false;
+    let walkTimer = null;
+    let activeCutscene = null;
+    let cutsceneSlideIdx = 0;
+    let reviewQs = [...DEFAULT_QS];
+    let checkedQs = new Array(8).fill(false);
+
+    function addLog(msg, type = "") {
+      const box = document.getElementById("story-log");
+      const div = document.createElement("div");
+      div.className = `log-entry ${type}`;
+      div.textContent = msg;
+      box.prepend(div);
+    }
+
+    function updateHUD() {
+      document.getElementById("player-score").textContent = score;
+      const lvl = Math.min(6, collectedIds.size + 1);
+      document.getElementById("diff-level").textContent = `Level ${lvl}`;
+      document.getElementById("step-counter").textContent = `Steps: ${steps}`;
+
+      const bar = document.getElementById("stability-bar");
+      const txt = document.getElementById("stability-text");
+      bar.style.width = `${stability}%`;
+
+      if (stability >= 70) {
+        bar.style.background = "linear-gradient(90deg, #2b8a3e, #40c057)";
+        txt.textContent = `${stability}% — Stable & Progressing`;
+      } else if (stability >= 45) {
+        bar.style.background = "linear-gradient(90deg, #e67700, #fcc419)";
+        txt.textContent = `${stability}% — Guarded (Monitor Closely)`;
+      } else {
+        bar.style.background = "linear-gradient(90deg, #c92a2a, #ff6b6b)";
+        txt.textContent = `${stability}% — Critical Risk!`;
+      }
+    }
+
+    function toggleFog() {
+      fogMode = !fogMode;
+      document.getElementById("fog-btn").textContent = fogMode ? "🔦 Blizzard Fog: ON" : "🔦 Blizzard Fog: OFF";
+      renderMaze();
+    }
+
+    function renderInventory() {
+      const grid = document.getElementById("inventory-grid");
+      grid.innerHTML = "";
+      ITEMS.forEach(item => {
+        const done = collectedIds.has(item.id);
+        const div = document.createElement("div");
+        div.className = `inv-slot ${done ? "collected" : ""}`;
+        div.innerHTML = `
+          <div class="inv-icon">${done ? "✅" : item.icon}</div>
+          <div class="inv-name">${item.shortName}</div>
+        `;
+        grid.appendChild(div);
+      });
+    }
+
+    function isWalkable(x, y) {
+      if (y < 0 || y >= MAZE_MAP.length || x < 0 || x >= MAZE_MAP[0].length) return false;
+      const tile = MAZE_MAP[y][x];
+      if (tile === 1) return false;
+      if (tile === 2 && !eastGateOpen) return false;
+      return true;
+    }
+
+    function renderMaze() {
+      const grid = document.getElementById("maze-grid");
+      grid.innerHTML = "";
+      const allCollected = collectedIds.size === ITEMS.length;
+
+      for (let y = 0; y < MAZE_MAP.length; y++) {
+        for (let x = 0; x < MAZE_MAP[0].length; x++) {
+          const tileVal = MAZE_MAP[y][x];
+          const cell = document.createElement("div");
+
+          if (tileVal === 1) {
+            cell.className = "cell wall";
+          } else if (tileVal === 2) {
+            cell.className = `cell ${eastGateOpen ? "gate-open" : "gate-locked"}`;
+            cell.textContent = eastGateOpen ? "🔓" : "🚧";
+            cell.title = eastGateOpen ? "East Wing Gate (Unlocked)" : "East Wing Security Gate — Collect all 3 West Wing items first!";
+          } else {
+            cell.className = "cell floor";
+            if (visited.has(`${x},${y}`)) cell.classList.add("visited-floor");
+          }
+
+          const itemAtCell = ITEMS.find(it => it.x === x && it.y === y && !collectedIds.has(it.id));
+          const isSanta = (x === SANTA_GOAL.x && y === SANTA_GOAL.y);
+
+          if (fogMode && tileVal !== 2) {
+            const dist = Math.abs(x - player.x) + Math.abs(y - player.y);
+            const isVisibleWestItem = itemAtCell && itemAtCell.wing === "west";
+            const isVisibleEastItem = itemAtCell && itemAtCell.wing === "east" && eastGateOpen;
+            if (dist > 2 && !visited.has(`${x},${y}`) && !isVisibleWestItem && !isVisibleEastItem && !isSanta) {
+              cell.classList.add("fogged");
+            }
+          }
+
+          if (itemAtCell) {
+            cell.classList.add("item-tile");
+            cell.textContent = itemAtCell.icon;
+            cell.title = `${itemAtCell.title} (${itemAtCell.difficulty})`;
+          } else if (isSanta) {
+            cell.classList.add("santa-tile");
+            if (allCollected) cell.classList.add("unlocked");
+            cell.innerHTML = `🎅<span class="lock-badge">${allCollected ? "🔓" : "🔒"}</span>`;
+            cell.title = allCollected ? "Santa's ICU Bay (Unlocked!)" : "Santa's ICU Bay (Collect all 6 items first)";
+          }
+
+          if (player.x === x && player.y === y) {
+            cell.innerHTML = `<span class="player-sprite">🧝‍⚕️</span>`;
+          }
+
+          if (isWalkable(x, y)) {
+            cell.onclick = () => autoWalkTo(x, y);
+          } else if (tileVal === 2 && !eastGateOpen) {
+            cell.onclick = () => {
+              const westDone = ITEMS.filter(i => i.wing === "west" && collectedIds.has(i.id)).length;
+              document.getElementById("mission-status").innerHTML =
+                `🚧 <strong>East Wing Gate Locked!</strong> You have <strong>${westDone}/3</strong> West Wing items. Collect all 3 West Wing items to unlock this gate!`;
+            };
+          }
+          grid.appendChild(cell);
+        }
+      }
+      updateHUD();
+    }
+
+    function autoWalkTo(tx, ty) {
+      if (currentEnc || activeCutscene) return;
+      if (walkTimer) {
+        clearInterval(walkTimer);
+        walkTimer = null;
+      }
+      const path = findShortestPath(player.x, player.y, tx, ty);
+      if (!path || path.length === 0) return;
+
+      let idx = 0;
+      walkTimer = setInterval(() => {
+        if (currentEnc || activeCutscene || idx >= path.length) {
+          clearInterval(walkTimer);
+          walkTimer = null;
+          return;
+        }
+        const nxt = path[idx];
+        idx += 1;
+        stepTo(nxt.x, nxt.y);
+      }, 110);
+    }
+
+    function findShortestPath(sx, sy, tx, ty) {
+      const queue = [[{ x: sx, y: sy }]];
+      const seen = new Set([`${sx},${sy}`]);
+      const dirs = [[1,0], [-1,0], [0,1], [0,-1]];
+
+      while (queue.length > 0) {
+        const path = queue.shift();
+        const curr = path[path.length - 1];
+        if (curr.x === tx && curr.y === ty) return path.slice(1);
+
+        for (const [dx, dy] of dirs) {
+          const nx = curr.x + dx;
+          const ny = curr.y + dy;
+          const key = `${nx},${ny}`;
+          if (isWalkable(nx, ny) && !seen.has(key)) {
+            seen.add(key);
+            queue.push([...path, { x: nx, y: ny }]);
+          }
+        }
+      }
+      return null;
+    }
+
+    function tryMove(dx, dy) {
+      if (currentEnc || activeCutscene) return;
+      if (walkTimer) {
+        clearInterval(walkTimer);
+        walkTimer = null;
+      }
+      const nx = player.x + dx;
+      const ny = player.y + dy;
+      if (!isWalkable(nx, ny)) {
+        if (ny >= 0 && ny < MAZE_MAP.length && nx >= 0 && nx < MAZE_MAP[0].length && MAZE_MAP[ny][nx] === 2) {
+          const westDone = ITEMS.filter(i => i.wing === "west" && collectedIds.has(i.id)).length;
+          document.getElementById("mission-status").innerHTML =
+            `🚧 <strong>East Wing Gate Locked!</strong> Collect all 3 West Wing items (${westDone}/3 done) before crossing into the East Wing.`;
+        }
+        return;
+      }
+      stepTo(nx, ny);
+    }
+
+    function stepTo(nx, ny) {
+      player = { x: nx, y: ny };
+      visited.add(`${nx},${ny}`);
+      steps += 1;
+      renderMaze();
+
+      // Trigger mid-game Code Snowflake crisis when stepping through the East Wing Gate!
+      if (MAZE_MAP[ny][nx] === 2 && eastGateOpen && !crisisTriggered) {
+        if (walkTimer) { clearInterval(walkTimer); walkTimer = null; }
+        crisisTriggered = true;
+        stability = 35;
+        document.getElementById("maze-wrap").classList.add("crisis-mode");
+        document.getElementById("vital-o2-cell").textContent = "HR 124 • SpO2 87% (ALARM!)";
+        document.getElementById("vital-o2-cell").classList.add("red");
+        document.getElementById("vital-tube-cell").textContent = "Continuous Leak Surge!";
+        addLog("🚨 CODE SNOWFLAKE: Santa's SpO2 dropped to 87% with continuous air leak bubbling!", "alert");
+        updateHUD();
+        startCutscene("crisis");
+        return;
+      }
+
+      const item = ITEMS.find(it => it.x === nx && it.y === ny && !collectedIds.has(it.id));
+      if (item) {
+        if (walkTimer) { clearInterval(walkTimer); walkTimer = null; }
+        openEncounter(item, "item");
+        return;
+      }
+
+      if (nx === SANTA_GOAL.x && ny === SANTA_GOAL.y) {
+        if (walkTimer) { clearInterval(walkTimer); walkTimer = null; }
+        if (collectedIds.size < ITEMS.length) {
+          const rem = ITEMS.length - collectedIds.size;
+          document.getElementById("mission-status").innerHTML =
+            `🔒 <strong>Santa's ICU Door Is Locked!</strong> Collect <strong>${rem} more item(s)</strong> before clearing Santa for his sleigh run.`;
+        } else {
+          openEncounter(SANTA_GOAL, "final");
+        }
+      }
+    }
+
+    // Shuffle options dynamically so correct answer letter (A, B, C, or D) is randomized every run!
+    function shuffleArray(arr) {
+      const copy = arr.map(o => ({ ...o }));
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function openEncounter(encObj, mode) {
+      const shuffledOptions = shuffleArray(encObj.options);
+      currentEnc = { data: encObj, mode, shuffledOptions };
+      encAnswered = false;
+
+      const card = document.getElementById("enc-card");
+      card.classList.toggle("crisis-border", mode === "crisis");
+
+      document.getElementById("enc-badge").textContent = encObj.badge;
+      const diffEl = document.getElementById("diff-badge");
+      diffEl.textContent = encObj.difficulty;
+      diffEl.classList.toggle("hard", Boolean(encObj.hard));
+
+      document.getElementById("enc-title").textContent = `${encObj.icon ? encObj.icon + " " : ""}${encObj.title}`;
+      document.getElementById("enc-prompt").textContent = encObj.prompt;
+
+      const fbPanel = document.getElementById("fb-panel");
+      fbPanel.className = "feedback-panel";
+
+      const letters = ["A", "B", "C", "D"];
+      const optList = document.getElementById("opt-list");
+      optList.innerHTML = "";
+
+      shuffledOptions.forEach((opt, idx) => {
+        const btn = document.createElement("button");
+        btn.className = "opt-btn";
+        btn.innerHTML = `
+          <span class="opt-main">${letters[idx]}. ${opt.text}</span>
+          <span class="opt-hint">${opt.hint}</span>
+        `;
+        btn.onclick = () => handleChoice(idx);
+        optList.appendChild(btn);
+      });
+
+      document.getElementById("enc-modal").classList.add("open");
+    }
+
+    function handleChoice(pickedIdx) {
+      if (encAnswered || !currentEnc) return;
+      encAnswered = true;
+
+      const { mode, shuffledOptions } = currentEnc;
+      const picked = shuffledOptions[pickedIdx];
+      const correctIdx = shuffledOptions.findIndex(o => o.correct);
+      const letters = ["A", "B", "C", "D"];
+
+      const btns = document.querySelectorAll(".opt-btn");
+      btns.forEach((b, i) => {
+        b.disabled = true;
+        if (i === correctIdx) b.classList.add("correct-pick");
+        else if (i === pickedIdx && !picked.correct) b.classList.add("wrong-pick");
+      });
+
+      const fbPanel = document.getElementById("fb-panel");
+      const fbTitle = document.getElementById("fb-title");
+      const fbBody = document.getElementById("fb-body");
+      const fbBtn = document.getElementById("fb-btn");
+
+      fbPanel.classList.remove("good", "warn");
+      if (picked.correct) {
+        fbPanel.classList.add("good");
+        const pts = mode === "crisis" ? 250 : mode === "final" ? 300 : 150;
+        score += pts;
+        stability = Math.min(100, stability + (mode === "crisis" ? 45 : 8));
+        fbTitle.textContent = `✅ Clinical Mastery! (+${pts} pts • Stability Up)`;
+      } else {
+        fbPanel.classList.add("warn");
+        score += 40;
+        stability = Math.max(20, stability - 12);
+        fbTitle.textContent = `⚠️ Setback! Best Choice Was ${letters[correctIdx]} (+40 pts after review)`;
+      }
+
+      fbBody.textContent = picked.feedback +
+        (picked.correct ? "" : `  —  Correct answer (${letters[correctIdx]}): ${shuffledOptions[correctIdx].text}`);
+
+      if (mode === "crisis") {
+        fbBtn.textContent = "🩺 Restabilize Santa & Enter East Wing ➔";
+      } else if (mode === "final") {
+        fbBtn.textContent = "🎬 Watch Final Sleigh Launch Story!";
+      } else {
+        fbBtn.textContent = "🎒 Pack Item & Continue Mission ➔";
+      }
+
+      fbPanel.classList.add("show");
+      updateHUD();
+    }
+
+    function closeEncModal() {
+      if (!currentEnc) return;
+      const { data, mode } = currentEnc;
+      document.getElementById("enc-modal").classList.remove("open");
+      currentEnc = null;
+
+      if (mode === "item") {
+        collectedIds.add(data.id);
+        renderInventory();
+        addLog(`✅ Packed ${data.shortName} (${data.difficulty}).`, "win");
+
+        const westDone = ITEMS.filter(i => i.wing === "west" && collectedIds.has(i.id)).length;
+        const totalDone = collectedIds.size;
+
+        if (westDone === 3 && !eastGateOpen) {
+          eastGateOpen = true;
+          const statusEl = document.getElementById("mission-status");
+          statusEl.className = "status-banner crisis";
+          statusEl.innerHTML =
+            `🔓 <strong>East Wing Gate Unlocked!</strong> Walk through the gate (🚧 at center) to reach the East Wing—stay alert for shift changes!`;
+          addLog("🔓 East Wing Security Gate unlocked!", "win");
+        } else if (totalDone === ITEMS.length) {
+          const statusEl = document.getElementById("mission-status");
+          statusEl.className = "status-banner";
+          statusEl.innerHTML =
+            `🔓 <strong>All 6 Supplies Ready!</strong> Head to <strong>Santa's ICU Bay (🎅)</strong> in the bottom-right corner to clear his sleigh run!`;
+        } else {
+          document.getElementById("mission-status").innerHTML =
+            `<strong>Progress: ${totalDone}/6 Items Collected.</strong> Keep exploring the maze to gather remaining protocols.`;
+        }
+        renderMaze();
+      } else if (mode === "crisis") {
+        crisisResolved = true;
+        stability = Math.max(75, stability);
+        document.getElementById("maze-wrap").classList.remove("crisis-mode");
+        document.getElementById("vital-o2-cell").textContent = "RR 22 • SpO2 96% (Restabilized)";
+        document.getElementById("vital-o2-cell").classList.remove("red");
+        document.getElementById("vital-tube-cell").textContent = "Dry Suction • Leak Trending Down";
+        const statusEl = document.getElementById("mission-status");
+        statusEl.className = "status-banner";
+        statusEl.innerHTML =
+          `🩺 <strong>Crisis Averted!</strong> Santa is restabilized in the East Wing. Collect the remaining 3 advanced items (Stations 4–6) to save Christmas!`;
+        addLog("🩺 Santa restabilized after Code Snowflake! East Wing open.", "win");
+        renderMaze();
+      } else if (mode === "final") {
+        stability = 100;
+        updateHUD();
+        addLog(`🎄 MISSION COMPLETE! Santa cleared in ${steps} steps (Score: ${score}).`, "win");
+        startCutscene("victory");
+      }
+    }
+
+    // Cutscene Player
+    function startCutscene(key) {
+      activeCutscene = key;
+      cutsceneSlideIdx = 0;
+      renderCutsceneSlide();
+      document.getElementById("cinema-modal").classList.add("open");
+    }
+
+    function replayIntroCutscene() {
+      startCutscene("intro");
+    }
+
+    function renderCutsceneSlide() {
+      const cfg = CUTSCENES[activeCutscene];
+      const slide = cfg.slides[cutsceneSlideIdx];
+
+      const card = document.getElementById("cinema-card");
+      card.classList.toggle("crisis-theme", cfg.crisis);
+
+      const stage = document.getElementById("cinema-stage");
+      stage.className = `cinema-stage ${slide.stageClass}`;
+      stage.innerHTML = slide.actors;
+
+      const kicker = document.getElementById("cinema-kicker");
+      kicker.className = `cinema-kicker ${cfg.crisis ? "red" : ""}`;
+      kicker.textContent = slide.kicker;
+
+      document.getElementById("cinema-title").textContent = slide.title;
+      document.getElementById("cinema-narrative").textContent = slide.text;
+
+      const dots = document.getElementById("scene-dots");
+      dots.innerHTML = "";
+      cfg.slides.forEach((_, idx) => {
+        const d = document.createElement("div");
+        d.className = `scene-dot ${idx === cutsceneSlideIdx ? "active" : ""}`;
+        dots.appendChild(d);
+      });
+
+      const nextBtn = document.getElementById("cinema-next-btn");
+      const skipBtn = document.getElementById("cinema-skip-btn");
+      if (activeCutscene === "crisis") {
+        skipBtn.style.display = "none";
+        nextBtn.textContent = "🚨 Respond to Emergency Now ➔";
+      } else {
+        skipBtn.style.display = "inline-flex";
+        nextBtn.textContent = cutsceneSlideIdx === cfg.slides.length - 1
+          ? (activeCutscene === "victory" ? "🎉 View Final Score" : "▶ Start Shift Mission")
+          : "Next Scene ▶";
+      }
+    }
+
+    function nextCutsceneSlide() {
+      const cfg = CUTSCENES[activeCutscene];
+      if (cutsceneSlideIdx < cfg.slides.length - 1) {
+        cutsceneSlideIdx += 1;
+        renderCutsceneSlide();
+      } else {
+        finishCutscene();
+      }
+    }
+
+    function finishCutscene() {
+      const finishedKey = activeCutscene;
+      activeCutscene = null;
+      document.getElementById("cinema-modal").classList.remove("open");
+
+      if (finishedKey === "crisis") {
+        openEncounter(CRISIS_ENCOUNTER, "crisis");
+      } else if (finishedKey === "victory") {
+        const statusEl = document.getElementById("mission-status");
+        statusEl.className = "status-banner";
+        statusEl.innerHTML =
+          `🎄 <strong>CHRISTMAS SAVED!</strong> You guided Santa from a traumatic right pneumothorax and Code Snowflake emergency all the way to safe sleigh takeoff! Final Score: <strong>${score} pts</strong> in <strong>${steps} steps</strong>.`;
+      }
+    }
+
+    function resetGame() {
+      if (walkTimer) { clearInterval(walkTimer); walkTimer = null; }
+      player = { x: 0, y: 0 };
+      visited = new Set(["0,0"]);
+      collectedIds = new Set();
+      steps = 0;
+      score = 0;
+      stability = 75;
+      eastGateOpen = false;
+      crisisTriggered = false;
+      crisisResolved = false;
+      currentEnc = null;
+      document.getElementById("maze-wrap").classList.remove("crisis-mode");
+      document.getElementById("vital-o2-cell").textContent = "RR 24 • SpO2 96% (2L NC)";
+      document.getElementById("vital-o2-cell").classList.remove("red");
+      document.getElementById("vital-tube-cell").textContent = "Dry Suction • Air Leak = 3";
+      document.getElementById("story-log").innerHTML = "";
+      document.getElementById("mission-status").className = "status-banner";
+      document.getElementById("mission-status").innerHTML =
+        `<strong>Phase 1 (West Wing):</strong> Collect the first 3 bedside assessment &amp; safety items to unlock the East Wing security gate (🚧).`;
+      addLog("Shift started: Santa stable on dry suction, Air Leak Meter = 3.");
+      renderInventory();
+      renderMaze();
+      startCutscene("intro");
+    }
+
+    // 8 Final Review Questions Checklist
+    function renderQs() {
+      const box = document.getElementById("q-checklist");
+      box.innerHTML = "";
+      reviewQs.forEach((txt, i) => {
+        const lbl = document.createElement("label");
+        lbl.className = "q-item";
+        const cb = document.createElement("input");
+        cb.type = "checkbox";
+        cb.checked = checkedQs[i];
+        cb.onchange = () => {
+          checkedQs[i] = cb.checked;
+          document.getElementById("q-count").textContent = checkedQs.filter(Boolean).length;
+        };
+        const sp = document.createElement("span");
+        sp.textContent = txt;
+        lbl.appendChild(cb);
+        lbl.appendChild(sp);
+        box.appendChild(lbl);
+      });
+      document.getElementById("q-count").textContent = checkedQs.filter(Boolean).length;
+    }
+
+    function openQModal() {
+      const list = document.getElementById("q-edit-list");
+      list.innerHTML = "";
+      reviewQs.forEach((txt, i) => {
+        const row = document.createElement("div");
+        row.className = "q-edit-row";
+        row.innerHTML = `<span>Q${i + 1}</span>`;
+        const inp = document.createElement("input");
+        inp.type = "text";
+        inp.value = txt;
+        inp.id = `rq-${i}`;
+        row.appendChild(inp);
+        list.appendChild(row);
+      });
+      document.getElementById("q-modal").classList.add("open");
+    }
+
+    function closeQModal() {
+      document.getElementById("q-modal").classList.remove("open");
+    }
+
+    function saveQEdits() {
+      for (let i = 0; i < 8; i++) {
+        const val = document.getElementById(`rq-${i}`).value.trim();
+        if (val) reviewQs[i] = val;
+      }
+      renderQs();
+      closeQModal();
+    }
+
+    // Keyboard Controls
+    window.addEventListener("keydown", (e) => {
+      if (document.getElementById("q-modal").classList.contains("open")) return;
+      if (currentEnc || activeCutscene) return;
+      const key = e.key.toLowerCase();
+      if (key === "arrowup" || key === "w") { e.preventDefault(); tryMove(0, -1); }
+      else if (key === "arrowdown" || key === "s") { e.preventDefault(); tryMove(0, 1); }
+      else if (key === "arrowleft" || key === "a") { e.preventDefault(); tryMove(-1, 0); }
+      else if (key === "arrowright" || key === "d") { e.preventDefault(); tryMove(1, 0); }
+    });
+
+    // Boot
+    addLog("Shift started: Santa stable on dry suction, Air Leak Meter = 3.");
+    renderInventory();
+    renderMaze();
+    renderQs();
+    startCutscene("intro");
+  </script>
+</body>
+</html>
